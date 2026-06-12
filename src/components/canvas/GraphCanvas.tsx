@@ -49,6 +49,7 @@ export function GraphCanvas({
   const selectedAppId = useUiStore((state) => state.selectedAppId)
   const selectedNodeId = useUiStore((state) => state.selectedNodeId)
   const setSelectedNodeId = useUiStore((state) => state.setSelectedNodeId)
+  const setMobilePanelOpen = useUiStore((state) => state.setMobilePanelOpen)
   const { data, isLoading, isError, error, refetch } = useAppGraph(selectedAppId)
   const { fitView } = useReactFlow()
 
@@ -63,11 +64,18 @@ export function GraphCanvas({
     window.setTimeout(() => fitView({ padding: 0.2, duration: 500 }), 0)
   }, [data, fitView, setEdges, setNodes, setSelectedNodeId])
 
+  const openInspectorOnMobile = useCallback(() => {
+    if (window.matchMedia('(max-width: 1023px)').matches) {
+      setMobilePanelOpen(true)
+    }
+  }, [setMobilePanelOpen])
+
   const handleNodeClick: NodeMouseHandler<AppNode> = useCallback(
     (_event, node) => {
       setSelectedNodeId(node.id)
+      openInspectorOnMobile()
     },
-    [setSelectedNodeId],
+    [openInspectorOnMobile, setSelectedNodeId],
   )
 
   const handlePaneClick = useCallback(() => {
@@ -111,7 +119,8 @@ export function GraphCanvas({
       },
     ])
     setSelectedNodeId(id)
-  }, [setNodes, setSelectedNodeId])
+    openInspectorOnMobile()
+  }, [openInspectorOnMobile, setNodes, setSelectedNodeId])
 
   if (!selectedAppId) {
     return (
